@@ -51,14 +51,20 @@ Item {
 
   signal telemetryUpdated()
 
+  function wrapMonitorCommand(monitorArgs) {
+    var bin = Quickshell.env("DAEMON_FLOW_BIN") || (root.home + "/.local/bin/omarchy-flow");
+    var sh = 'B="$1"; P="$2"; shift 2; if [ "${DAEMON_FLOW_FORCE_PYTHON:-0}" != "1" ] && [ -x "$B" ]; then exec "$B" "$@"; fi; exec /usr/bin/python3 "$P" "$@"';
+    return ["/bin/sh", "-c", sh, "omarchy-flow-wrapper", bin, root.scriptPath].concat(monitorArgs);
+  }
+
   function buildMonitorCommand() {
-    var args = ["/usr/bin/python3", root.scriptPath, "--continuous", "--interval", "2", "--auto", "--mode", root.flowMode];
+    var args = ["--continuous", "--interval", "2", "--auto", "--mode", root.flowMode];
     if (root.savedManualHold) {
       if (root.manualHoldOnAc === true) args.push("--hold-on-ac", "ac");
       else if (root.manualHoldOnAc === false) args.push("--hold-on-ac", "bat");
       else args.push("--hold");
     }
-    return args;
+    return root.wrapMonitorCommand(args);
   }
 
   function validMode(m) {
@@ -216,7 +222,7 @@ Item {
 
   function triggerSample() {
     if (!monitorProcess.running) {
-      singleSampleProcess.command = ["/usr/bin/python3", root.scriptPath, "--samples", "1", "--interval", "1", "--mode", root.flowMode];
+      singleSampleProcess.command = root.wrapMonitorCommand(["--samples", "1", "--interval", "1", "--mode", root.flowMode]);
       singleSampleProcess.running = false;
       singleSampleProcess.running = true;
     }
@@ -278,7 +284,7 @@ Item {
 
   Process {
     id: singleSampleProcess
-    command: ["/usr/bin/python3", root.scriptPath, "--samples", "1", "--interval", "1", "--mode", root.flowMode]
+    command: root.wrapMonitorCommand(["--samples", "1", "--interval", "1", "--mode", root.flowMode])
     running: false
     stdout: SplitParser {
       onRead: function(line) {

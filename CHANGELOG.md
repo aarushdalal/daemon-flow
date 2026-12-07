@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — 2026-12-07
+
+- **Native Rust Engine (`omarchy-flow`)**: Added scrubbed Rust workspace (`rust/crates/omarchy-core`, `rust/crates/omarchy-flow`) and release binary packaging (`omarchy-flow-linux-x86_64.tar.gz`) implementing full `/proc/stat`, PSI, thermal, GPU, task classification, and policy decision logic (`72.7%` lower CPU time per sample, `14.1 MB` vs `17.8 MB` RSS).
+- **Automatic Native / Python Resolution**: Updated `Service.qml` and `Panel.qml` to use `~/.local/bin/omarchy-flow` when installed while preserving automatic fallback to `monitor.py` (and `DAEMON_FLOW_FORCE_PYTHON=1` for mock fixture probes).
+- **Clean Pipe Handling (`SIGPIPE`)**: Reset `SIGPIPE` to `SIG_DFL` in `omarchy-flow` so piped invocations terminate cleanly without aborting.
+- **Installer (`install.sh`)**: Added user-scope installer that installs the prebuilt x86_64 binary from GitHub Releases or builds `rust/` with Cargo (falling back cleanly to Python if neither is available).
+
 ## 0.4.0 — 2026-11-26
 
 - **Panel Overflow & Dynamic Height Fix**: Fixed horizontal and vertical UI overflow in `Panel.qml` where long error notices (`root.lastError`) or telemetry labels pushed the layout past the popup background card; moved `lastError` to a dedicated wrapped row, added `Layout.minimumWidth: 0` + `elide: Text.ElideRight` constraints across status/metric/policy rows, wrapped Manual Hold and Flow Mode button rows in `Flow`, and switched `popup.contentHeight` to `fittedContentHeight(mainLayout.implicitHeight)`.

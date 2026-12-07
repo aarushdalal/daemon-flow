@@ -1,12 +1,9 @@
-# FLOW v0.4.0
+# FLOW v0.5.0
 
-**Panel UI overflow fix, dynamic card sizing, restored Omarchy surface chrome, and refreshed v0.4.0 showcase assets.**
+**Native Rust telemetry & policy engine (`omarchy-flow`) with automatic Python fallback.**
 
-### Highlights in v0.4.0:
-- **Zero-Overflow Panel Layout**: Fixed `Panel.qml` horizontal and vertical overflow where long `lastError` notices or unwrapped rows expanded the layout beyond the card background. Dedicated a wrapped error notice row, constrained all stat/status/policy text elements (`Layout.minimumWidth: 0`, `elide: Text.ElideRight`), wrapped mode/hold controls with `Flow`, and switched popup height to `fittedContentHeight(mainLayout.implicitHeight)`.
-- **Restored Surface Chrome & Motion**: Updated `MusicKeyboardPanel.qml` from legacy `Theme.*` references to `qs.Commons.Style` tokens (`Style.cornerRadius`, `Style.normalBorderColor`, `Style.duration(...)`, `Style.easeOut`) and enabled `clip: true` on the outer `BorderSurface` card.
-- **Fallback Handler Fix**: Fixed `monitorProcess.onExited` in `Panel.qml` to update `_localStatusMessage` and `_localLastError` instead of readonly properties.
-- **Updated Card-Only Assets**: Refreshed `assets/panel.png` (`875x650` RGBA card-only capture with transparent outer corners and no desktop background bleed) and `assets/showcase.svg`.
-- **Testing**: All 34 unit & regression tests and native offscreen Quickshell service probe pass.
-
-Read `README.md` before installation.
+### Highlights in v0.5.0:
+- **Native Rust Engine (`rust/`)**: Ships `crates/omarchy-core` and `crates/omarchy-flow` alongside prebuilt `omarchy-flow-linux-x86_64.tar.gz` binary assets (`-72.7%` CPU time per telemetry sample, `14.1 MB` RSS).
+- **Zero-Breakage QML Integration**: `Service.qml` and `Panel.qml` automatically execute `~/.local/bin/omarchy-flow` when present and fall back cleanly to `monitor.py` otherwise.
+- **`SIGPIPE` Fix**: CLI binaries reset `SIGPIPE` to `SIG_DFL` for clean pipe termination.
+- **Installer**: Added `install.sh` supporting prebuilt binary install and local `cargo build --release` compilation.

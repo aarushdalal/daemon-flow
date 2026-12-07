@@ -63,7 +63,7 @@ time.sleep(20)
 '''
     (folder / 'Flow/monitor.py').write_text(fixture)
     env = os.environ.copy()
-    env.update(QT_QPA_PLATFORM='offscreen', DAEMON_FLOW_SETTINGS_PATH=str(settings))
+    env.update(QT_QPA_PLATFORM='offscreen', DAEMON_FLOW_SETTINGS_PATH=str(settings), DAEMON_FLOW_FORCE_PYTHON='1')
     result = subprocess.run(['qs','-p',str(folder / 'shell.qml')], env=env, text=True, capture_output=True, timeout=12)
     lines = [line.split('FLOW_PROBE ',1)[1] for line in (result.stdout+result.stderr).splitlines() if 'FLOW_PROBE ' in line]
     if result.returncode or len(lines) != 1:

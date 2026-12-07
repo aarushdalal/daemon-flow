@@ -214,6 +214,12 @@ Item {
 
   readonly property string scriptPath: decodeURIComponent(String(Qt.resolvedUrl("monitor.py")).replace(/^file:\/\//, ""))
 
+  function wrapMonitorCommand(monitorArgs) {
+    var bin = Quickshell.env("DAEMON_FLOW_BIN") || (Quickshell.env("HOME") + "/.local/bin/omarchy-flow");
+    var sh = 'B="$1"; P="$2"; shift 2; if [ "${DAEMON_FLOW_FORCE_PYTHON:-0}" != "1" ] && [ -x "$B" ]; then exec "$B" "$@"; fi; exec /usr/bin/python3 "$P" "$@"';
+    return ["/bin/sh", "-c", sh, "omarchy-flow-wrapper", bin, root.scriptPath].concat(monitorArgs);
+  }
+
   function resolvePopupAnchor() {
     popupAnchor = null;
     popupBar = null;
@@ -261,7 +267,7 @@ Item {
     _localStatusMessage = "Sampling 1 of " + maxSamples + " (1s interval)...";
     _localLastError = "";
     sampling = true;
-    monitorProcess.command = ["/usr/bin/python3", root.scriptPath, "--samples", String(root.maxSamples), "--interval", "1", "--mode", root.flowMode];
+    monitorProcess.command = root.wrapMonitorCommand(["--samples", String(root.maxSamples), "--interval", "1", "--mode", root.flowMode]);
     monitorProcess.running = false;
     monitorProcess.running = true;
   }
@@ -350,7 +356,7 @@ Item {
 
   Process {
     id: monitorProcess
-    command: ["/usr/bin/python3", root.scriptPath, "--samples", String(root.maxSamples), "--interval", "1", "--mode", root.flowMode]
+    command: root.wrapMonitorCommand(["--samples", String(root.maxSamples), "--interval", "1", "--mode", root.flowMode])
     running: false
     stdout: SplitParser {
       onRead: function(line) {

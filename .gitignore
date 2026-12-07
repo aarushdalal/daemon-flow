@@ -5,3 +5,4 @@ daemon-music-session.js
 .local/
 backups/
 work/
+rust/target/
